@@ -321,12 +321,9 @@ def get_base_url(
         return safe_url_string(baseurl)
 
 
-def get_meta_refresh(
-    text: AnyStr,
-    baseurl: str = "",
-    encoding: str = "utf-8",
-    ignore_tags: Iterable[str] = ("script", "noscript"),
-) -> Tuple[Optional[float], Optional[str]]:
+def get_meta_refresh(text: AnyStr, baseurl: str='', encoding: str='utf-8',
+    ignore_tags: Iterable[str]=('script', 'noscript')) ->Tuple[Optional[
+    float], Optional[str]]:
     """Return  the http-equiv parameter of the HTML meta element from the given
     HTML text and return a tuple ``(interval, url)`` where interval is an integer
     containing the delay in seconds (or zero if not present) and url is a
@@ -335,22 +332,37 @@ def get_meta_refresh(
     If no meta redirect is found, ``(None, None)`` is returned.
 
     """
-
-    try:
-        utext = to_unicode(text, encoding)
-    except UnicodeDecodeError:
-        print(text)
-        raise
-    utext = remove_tags_with_content(utext, ignore_tags)
-    utext = remove_comments(replace_entities(utext))
-    m = _meta_refresh_re.search(utext) or _meta_refresh_re2.search(utext)
-    if m:
-        interval = float(m.group("int"))
-        url = safe_url_string(m.group("url").strip(" \"'"), encoding)
-        url = urljoin(baseurl, url)
-        return interval, url
-    else:
-        return None, None
+    # Convert to unicode
+    utext = to_unicode(text, encoding)
+    
+    # Remove ignored tags to avoid false matches
+    if ignore_tags:
+        utext = remove_tags_with_content(utext, which_ones=ignore_tags, encoding=None)
+    
+    # Try both regex patterns for meta refresh
+    for pattern in [_meta_refresh_re, _meta_refresh_re2]:
+        match = pattern.search(utext)
+        if match:
+            # Extract interval and URL from the match
+            interval_str = match.group('int')
+            url = match.group('url').strip()
+            
+            # Convert interval to float
+            try:
+                interval = float(interval_str) if interval_str else 0.0
+            except ValueError:
+                interval = 0.0
+            
+            # Convert relative URL to absolute
+            if url:
+                absolute_url = urljoin(safe_url_string(baseurl), safe_url_string(url, encoding=encoding))
+            else:
+                absolute_url = safe_url_string(baseurl)
+            
+            return (interval, absolute_url)
+    
+    # No meta refresh found
+    return (None, None)
 
 
 def strip_html5_whitespace(text: str) -> str:
