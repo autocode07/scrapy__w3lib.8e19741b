@@ -126,7 +126,7 @@ def replace_tags(text: AnyStr, token: str = "", encoding: Optional[str] = None) 
     return _tag_re.sub(token, to_unicode(text, encoding))
 
 
-_REMOVECOMMENTS_RE = re.compile("<!--.*?(?:-->|$)", re.DOTALL)
+_REMOVECOMMENTS_RE = re.compile("<!--.*?-->", re.DOTALL)
 
 
 def remove_comments(text: AnyStr, encoding: Optional[str] = None) -> str:
