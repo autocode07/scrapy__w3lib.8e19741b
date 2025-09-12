@@ -4,7 +4,7 @@ Functions for dealing with markup text
 
 import re
 from html.entities import name2codepoint
-from typing import Iterable, Match, AnyStr, Optional, Pattern, Tuple, Union
+from typing import AnyStr, Iterable, Match, Optional, Pattern, Tuple, Union
 from urllib.parse import urljoin
 
 from w3lib.util import to_unicode
