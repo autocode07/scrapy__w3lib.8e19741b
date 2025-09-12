@@ -354,7 +354,7 @@ def get_meta_refresh(
 
 
 def strip_html5_whitespace(text: str) -> str:
-    r"""
+    """
     Strip all leading and trailing space characters (as defined in
     https://www.w3.org/TR/html5/infrastructure.html#space-character).
 
@@ -363,7 +363,9 @@ def strip_html5_whitespace(text: str) -> str:
     defines them as "valid URL potentially surrounded by spaces"
     or "valid non-empty URL potentially surrounded by spaces".
 
-    >>> strip_html5_whitespace(' hello\n')
+    >>> strip_html5_whitespace(' hello\\n')
     'hello'
     """
-    return text.strip(HTML5_WHITESPACE)
+    # HTML5 space characters: U+0020, U+0009, U+000A, U+000C, U+000D
+    html5_whitespace = ' \t\n\f\r'
+    return text.strip(html5_whitespace)
